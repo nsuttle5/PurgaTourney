@@ -155,6 +155,7 @@ public class WeaponDataEditor : Editor
 
     void EnforceFixedValues(WeaponType type)
     {
+        // Keep preset types aligned with values that their behavior requires.
         var movement = P("movement");
         switch (type)
         {

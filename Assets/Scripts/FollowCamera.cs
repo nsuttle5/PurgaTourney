@@ -29,6 +29,7 @@ public class FollowCamera : MonoBehaviour
     {
         if (target == null) return;
 
+        // Keep the camera at a fixed angle while smoothing only its position.
         Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
         Vector3 focus = target.position + targetOffset;
         Vector3 desiredPos = focus - rot * Vector3.forward * distance;

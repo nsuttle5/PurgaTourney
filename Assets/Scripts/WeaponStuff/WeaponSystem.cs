@@ -65,6 +65,7 @@ public class WeaponSystem : MonoBehaviour
 
         for (int i = count; i < old.Length; i++)
         {
+            // Cancel old bursts and remove slots that are no longer active.
             old[i].weapon = null;
             if (old[i].anchor != null) Destroy(old[i].anchor.gameObject);
         }
@@ -147,6 +148,7 @@ public class WeaponSystem : MonoBehaviour
         if (animator != null && index == animationSlot && !string.IsNullOrEmpty(attackTrigger))
             animator.SetTrigger(attackTrigger);
 
+        // Preserve weapon state while coroutine bursts are in progress.
         float volleyOffset = w.volleyAngleOffset + s.volleyIndex * w.rotationPerVolley;
         s.volleyIndex++;
 
@@ -172,6 +174,7 @@ public class WeaponSystem : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             float angle = 0f;
+            // 360 degrees creates a ring; smaller angles create a fan.
             if (n > 1)
             {
                 angle = w.arcAngle >= 360f

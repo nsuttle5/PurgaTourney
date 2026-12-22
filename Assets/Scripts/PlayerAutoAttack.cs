@@ -53,6 +53,7 @@ public class PlayerAutoAttack : MonoBehaviour
         {
             if (fitAnimationToInterval && clipLength > 0f && !string.IsNullOrEmpty(attackSpeedParam))
             {
+                // Speed up the attack clip when needed; never slow it below normal.
                 float speed = Mathf.Max(1f, clipLength / attackInterval);
                 animator.SetFloat(attackSpeedParam, speed);
             }

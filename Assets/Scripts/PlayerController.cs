@@ -71,6 +71,7 @@ public class PlayerController : MonoBehaviour
             faceDir = mousePoint - transform.position;
             faceDir.y = 0f;
 
+            // Ignore near-center cursor positions to prevent rapid oscillation.
             if (faceDir.sqrMagnitude < aimDeadZone * aimDeadZone) faceDir = Vector3.zero;
         }
         else if (isMoving)
@@ -104,6 +105,7 @@ public class PlayerController : MonoBehaviour
         Vector2 mousePos = Input.mousePosition;
 #endif
 
+        // Test against the player's ground plane rather than the full 3D scene.
         Ray ray = cam.ScreenPointToRay(mousePos);
         Plane plane = new Plane(Vector3.up, transform.position);
         if (plane.Raycast(ray, out float enter))

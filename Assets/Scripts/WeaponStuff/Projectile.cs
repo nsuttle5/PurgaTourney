@@ -78,6 +78,7 @@ public class Projectile : MonoBehaviour
 
             case MovementType.Homing:
             {
+                // Refresh targets periodically instead of searching every frame.
                 homingTimer -= dt;
                 if (homingTimer <= 0f) { homingTarget = FindNearestEnemy(); homingTimer = 0.15f; }
                 if (homingTarget != null)
@@ -169,6 +170,7 @@ public class Projectile : MonoBehaviour
         }
         lastHit[other] = Time.time;
 
+        // Stationary and orbiting effects push outward instead of using travel direction.
         Vector3 hitDir = dir;
         if (data.movement == MovementType.Orbit || data.movement == MovementType.Stationary)
         {

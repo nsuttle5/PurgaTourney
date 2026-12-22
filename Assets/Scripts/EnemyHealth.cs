@@ -64,6 +64,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         hitDirection.y = 0f;
         hitDirection = hitDirection.sqrMagnitude > 0.0001f ? hitDirection.normalized : -transform.forward;
 
+        // Stop scripted motion before handing control to the Rigidbody.
         var animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.enabled = false;
         foreach (var b in disableOnDeath) if (b != null) b.enabled = false;
@@ -116,6 +117,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
             if (speed < settleSpeed) break;
         }
 
+        // Rotate the physics body into the selected resting pose.
         if (lieDown != LieDownMode.None)
         {
             Quaternion start = rb.rotation;
@@ -134,6 +136,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         yield return new WaitForSeconds(lieTime);
 
+        // Remove physics and then shrink before despawning.
         rb.isKinematic = true;
         foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
 

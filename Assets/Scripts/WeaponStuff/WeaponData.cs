@@ -80,6 +80,7 @@ public class WeaponData : ScriptableObject
 #if UNITY_EDITOR
         UnityEditor.Undo.RecordObject(this, "Apply Weapon Type Preset");
 #endif
+        // Reset shared defaults before applying type-specific values.
         projectilesPerVolley = 1; arcAngle = 0f; lateralSpacing = 0.5f;
         volleyAngleOffset = 0f; rotationPerVolley = 0f; angleJitter = 0f;
         burstCount = 1; burstDelay = 0.1f; spawnForwardOffset = 0.5f;
