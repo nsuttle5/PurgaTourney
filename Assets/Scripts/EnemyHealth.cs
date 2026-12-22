@@ -4,11 +4,6 @@ using UnityEngine.Events;
 
 public enum LieDownMode { None, OnBack, FaceDown }
 
-/// <summary>
-/// Enemy health + goat-simulator style death: the enemy is launched away from the hit,
-/// tumbles, settles, lies there for a moment, then shrinks away and despawns.
-/// Put on the enemy root. The enemy needs a normal (non-trigger) collider.
-/// </summary>
 public class EnemyHealth : MonoBehaviour, IDamageable
 {
     [Header("Health")]
@@ -69,7 +64,6 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         hitDirection.y = 0f;
         hitDirection = hitDirection.sqrMagnitude > 0.0001f ? hitDirection.normalized : -transform.forward;
 
-        // Switch off anything that would fight the physics
         var animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.enabled = false;
         foreach (var b in disableOnDeath) if (b != null) b.enabled = false;
@@ -88,11 +82,9 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         }
         if (cc != null) cc.enabled = false;
 
-        // Make the corpse invisible to projectiles
         int deadLayer = LayerMask.NameToLayer(deadLayerName);
         if (deadLayer >= 0) SetLayerRecursive(gameObject, deadLayer);
 
-        // Physics body
         rb = GetComponent<Rigidbody>();
         if (rb == null) rb = gameObject.AddComponent<Rigidbody>();
         rb.isKinematic = false;
@@ -100,7 +92,6 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         rb.mass = mass;
         rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
 
-        // Fling away from the hit, with a backflip tumble plus a bit of chaos
         Vector3 launch = hitDirection * (launchSpeed + knockback * knockbackBonus) + Vector3.up * launchUp;
         rb.AddForce(launch, ForceMode.VelocityChange);
 
@@ -114,7 +105,6 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     {
         yield return new WaitForSeconds(minTumbleTime);
 
-        // Wait until it stops moving (or give up after maxTumbleTime)
         float elapsed = minTumbleTime;
         Vector3 last = transform.position;
         while (elapsed < maxTumbleTime)
@@ -126,7 +116,6 @@ public class EnemyHealth : MonoBehaviour, IDamageable
             if (speed < settleSpeed) break;
         }
 
-        // Flop flat
         if (lieDown != LieDownMode.None)
         {
             Quaternion start = rb.rotation;
@@ -145,7 +134,6 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         yield return new WaitForSeconds(lieTime);
 
-        // Shrink away
         rb.isKinematic = true;
         foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
 

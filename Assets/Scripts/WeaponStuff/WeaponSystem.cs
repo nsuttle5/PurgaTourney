@@ -1,11 +1,6 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// Holds the player's weapon slots in a ring around the player, and fires each weapon
-/// on its own timer. Slot 0 sits in front of the player; the rest go clockwise.
-/// Attach to the player root (same object as PlayerController). Replaces PlayerAutoAttack.
-/// </summary>
 public class WeaponSystem : MonoBehaviour
 {
     [Header("Data")]
@@ -55,7 +50,6 @@ public class WeaponSystem : MonoBehaviour
         return Mathf.Max(1, slotCount);
     }
 
-    /// <summary>Grows or shrinks the ring, keeping existing weapons and equipping new slots from Player Data.</summary>
     void ResizeSlots(int count)
     {
         Slot[] old = slots ?? new Slot[0];
@@ -71,8 +65,8 @@ public class WeaponSystem : MonoBehaviour
 
         for (int i = count; i < old.Length; i++)
         {
-            old[i].weapon = null; // stops any in-flight burst
-            if (old[i].anchor != null) Destroy(old[i].anchor.gameObject); // takes its model with it
+            old[i].weapon = null;
+            if (old[i].anchor != null) Destroy(old[i].anchor.gameObject);
         }
 
         slots = next;
@@ -113,11 +107,10 @@ public class WeaponSystem : MonoBehaviour
     float EffectiveRadius(int count)
     {
         if (minSlotSpacing <= 0f || count < 2) return ringRadius;
-        float needed = minSlotSpacing / (2f * Mathf.Sin(Mathf.PI / count)); // chord length -> radius
+        float needed = minSlotSpacing / (2f * Mathf.Sin(Mathf.PI / count));
         return Mathf.Max(ringRadius, needed);
     }
 
-    /// <summary>Put a weapon in a slot (or null to clear it). Use this for pickups / upgrades.</summary>
     public void EquipWeapon(int index, WeaponData weapon)
     {
         if (slots == null || index < 0 || index >= slots.Length) return;
@@ -145,7 +138,6 @@ public class WeaponSystem : MonoBehaviour
         s.model.transform.localPosition = Vector3.zero;
         s.model.transform.localRotation = Quaternion.identity;
 
-        // Weapon visuals must never block the player's movement
         foreach (var c in s.model.GetComponentsInChildren<Collider>()) Destroy(c);
     }
 
@@ -161,7 +153,7 @@ public class WeaponSystem : MonoBehaviour
         int bursts = Mathf.Max(1, w.burstCount);
         for (int b = 0; b < bursts; b++)
         {
-            if (s.weapon != w) yield break; // swapped mid-burst
+            if (s.weapon != w) yield break;
             FireShots(s, w, volleyOffset);
             if (b < bursts - 1 && w.burstDelay > 0f)
                 yield return new WaitForSeconds(w.burstDelay);
@@ -183,8 +175,8 @@ public class WeaponSystem : MonoBehaviour
             if (n > 1)
             {
                 angle = w.arcAngle >= 360f
-                    ? 360f / n * i                                   // full ring, evenly spaced
-                    : -w.arcAngle * 0.5f + w.arcAngle * i / (n - 1); // fan
+                    ? 360f / n * i
+                    : -w.arcAngle * 0.5f + w.arcAngle * i / (n - 1);
             }
             angle += volleyOffset + Random.Range(-w.angleJitter, w.angleJitter);
 
@@ -205,7 +197,7 @@ public class WeaponSystem : MonoBehaviour
         }
         else
         {
-            go = GameObject.CreatePrimitive(PrimitiveType.Sphere); // placeholder
+            go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.transform.position = pos;
             go.transform.localScale = Vector3.one * 0.4f;
             go.GetComponent<Renderer>().material.color = WeaponTypeInfo.GetColor(w.weaponType);
@@ -238,7 +230,7 @@ public class WeaponSystem : MonoBehaviour
                 return bestDir;
             }
 
-            default: // Outward
+            default:
                 return Flat(s.anchor.forward);
         }
     }

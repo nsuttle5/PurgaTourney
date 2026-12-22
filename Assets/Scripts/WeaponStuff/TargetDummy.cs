@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Quick test target. Put on a cube (with a collider) on your Enemy layer.</summary>
 public class TargetDummy : MonoBehaviour, IDamageable
 {
     public float health = 100f;

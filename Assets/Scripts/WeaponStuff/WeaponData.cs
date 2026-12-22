@@ -3,10 +3,6 @@ using UnityEngine;
 public enum AimMode { Outward, PlayerForward, NearestEnemy }
 public enum MovementType { Straight, Homing, Sine, Boomerang, Orbit, Stationary }
 
-/// <summary>
-/// Everything that defines one weapon. Create via Assets > Create > Rumble > Weapon Data.
-/// Values are read live, so you can tweak them in the Inspector during Play mode.
-/// </summary>
 [CreateAssetMenu(menuName = "Rumble/Weapon Data", fileName = "NewWeapon")]
 public class WeaponData : ScriptableObject
 {
@@ -78,17 +74,12 @@ public class WeaponData : ScriptableObject
     public float orbitRadius = 2.5f;
     public float orbitAngularSpeed = 180f;
 
-    /// <summary>
-    /// Fills in movement, pattern, timing, size and hit behaviour typical for this weapon's type.
-    /// Does NOT touch damage, prefabs, effects, icon or element.
-    /// </summary>
     [ContextMenu("Apply Type Preset (overwrites pattern, movement, timing)")]
     public void ApplyTypePreset()
     {
 #if UNITY_EDITOR
         UnityEditor.Undo.RecordObject(this, "Apply Weapon Type Preset");
 #endif
-        // Shared baseline
         projectilesPerVolley = 1; arcAngle = 0f; lateralSpacing = 0.5f;
         volleyAngleOffset = 0f; rotationPerVolley = 0f; angleJitter = 0f;
         burstCount = 1; burstDelay = 0.1f; spawnForwardOffset = 0.5f;
@@ -107,7 +98,6 @@ public class WeaponData : ScriptableObject
                 break;
 
             case WeaponType.Melee:
-                // A short-lived wide hitbox in front of the slot that sweeps around and hits everything it touches
                 movement = MovementType.Stationary;
                 fireInterval = 0.8f; speed = 0f; lifetime = 0.25f; size = 2.5f;
                 spawnForwardOffset = 1.2f; pierce = -1; knockback = 6f;
@@ -124,7 +114,6 @@ public class WeaponData : ScriptableObject
                 break;
 
             case WeaponType.Deployable:
-                // Dropped ahead of the player, sits there and keeps damaging whatever touches it
                 movement = MovementType.Stationary;
                 fireInterval = 5f; speed = 0f; lifetime = 8f; size = 2f;
                 spawnForwardOffset = 3f; pierce = -1; rehitInterval = 0.5f; knockback = 1f;
@@ -133,7 +122,6 @@ public class WeaponData : ScriptableObject
                 break;
 
             case WeaponType.Orbital:
-                // Fire interval is close to lifetime so the blades are always out
                 movement = MovementType.Orbit;
                 fireInterval = 6f; lifetime = 6f; size = 0.8f;
                 projectilesPerVolley = 3; arcAngle = 360f;
@@ -142,7 +130,6 @@ public class WeaponData : ScriptableObject
                 break;
 
             case WeaponType.Aura:
-                // Orbit with radius 0 = stays glued to the player
                 movement = MovementType.Orbit;
                 fireInterval = 8f; lifetime = 8f; size = 4f;
                 orbitRadius = 0f; orbitAngularSpeed = 0f;

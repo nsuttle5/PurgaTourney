@@ -1,10 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Runtime behaviour for anything a weapon emits. Added automatically by WeaponSystem,
-/// so projectile prefabs only need to be visuals (mesh, particles, a collider).
-/// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class Projectile : MonoBehaviour
 {
@@ -136,8 +132,8 @@ public class Projectile : MonoBehaviour
         if (data.tintProjectile)
         {
             Color c = data.colorOverLifetime.Evaluate(t);
-            mpb.SetColor("_Color", c);      // Built-in pipeline
-            mpb.SetColor("_BaseColor", c);  // URP / HDRP
+            mpb.SetColor("_Color", c);
+            mpb.SetColor("_BaseColor", c);
             foreach (var r in renderers) if (r != null) r.SetPropertyBlock(mpb);
         }
     }
@@ -173,7 +169,6 @@ public class Projectile : MonoBehaviour
         }
         lastHit[other] = Time.time;
 
-        // Orbiters and zones have no meaningful travel direction, so push enemies away from them instead
         Vector3 hitDir = dir;
         if (data.movement == MovementType.Orbit || data.movement == MovementType.Stationary)
         {

@@ -1,11 +1,6 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>
-/// Shows only the WeaponData settings that matter for the chosen weapon type,
-/// grouped into collapsible sections. Hidden values are kept, just not shown.
-/// MUST live in a folder named "Editor".
-/// </summary>
 [CustomEditor(typeof(WeaponData))]
 public class WeaponDataEditor : Editor
 {
@@ -41,7 +36,6 @@ public class WeaponDataEditor : Editor
         bool usesSpin = type != WeaponType.Aura;
         bool freeMovement = type == WeaponType.Projectile || type == WeaponType.Magic;
 
-        // ---- Timing & aiming ----
         if (Begin("timing", "Timing & Aiming"))
         {
             Field("fireInterval");
@@ -53,7 +47,6 @@ public class WeaponDataEditor : Editor
         }
         End();
 
-        // ---- Pattern ----
         string[] pattern = PatternFor(type);
         if (pattern.Length > 0)
         {
@@ -62,7 +55,6 @@ public class WeaponDataEditor : Editor
             End();
         }
 
-        // ---- Emitted object visuals ----
         if (Begin("visual", VisualTitle(type)))
         {
             Field("projectilePrefab");
@@ -73,7 +65,6 @@ public class WeaponDataEditor : Editor
         }
         End();
 
-        // ---- Damage & size ----
         if (Begin("stats", "Damage, Size & Lifetime"))
         {
             Field("damage");
@@ -94,7 +85,6 @@ public class WeaponDataEditor : Editor
         }
         End();
 
-        // ---- Hit behaviour ----
         if (Begin("hit", "Hit Behaviour"))
         {
             Field("pierce");
@@ -102,7 +92,6 @@ public class WeaponDataEditor : Editor
         }
         End();
 
-        // ---- Movement ----
         if (Begin("movement", "Movement"))
         {
             if (freeMovement)
@@ -164,7 +153,6 @@ public class WeaponDataEditor : Editor
         EditorGUILayout.Space(4);
     }
 
-    /// <summary>Types with fixed behaviour keep their movement locked so it can't be set wrongly.</summary>
     void EnforceFixedValues(WeaponType type)
     {
         var movement = P("movement");
@@ -228,8 +216,6 @@ public class WeaponDataEditor : Editor
             default: return "Projectile: shots that travel away from the slot.";
         }
     }
-
-    // ---- Collapsible section helpers (open/closed state is remembered per session) ----
 
     bool Begin(string key, string title)
     {

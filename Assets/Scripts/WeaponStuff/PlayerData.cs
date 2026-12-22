@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Player definition. Assets > Create > Rumble > Player Data.</summary>
 [CreateAssetMenu(menuName = "Rumble/Player Data", fileName = "PlayerData")]
 public class PlayerData : ScriptableObject
 {
