@@ -189,6 +189,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 9d955e76602b56b4cb4d793077e81b81, type: 3}
       insertIndex: -1
       addedObject: {fileID: 686558944}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 9d955e76602b56b4cb4d793077e81b81, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 686558946}
   m_SourcePrefab: {fileID: 100100000, guid: 9d955e76602b56b4cb4d793077e81b81, type: 3}
 --- !u!1 &330585543
 GameObject:
@@ -636,6 +639,34 @@ MonoBehaviour:
   onDeath:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &686558946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 686558943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b6cd2c74b1b4dd4a82510eb6af1124e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GlowEffect
+  targetRenderer: {fileID: 686558947}
+  glowMaterial: {fileID: 2100000, guid: 7557d4a7ee080a44ba44c85f76cd3cf3, type: 2}
+  particleMaterial: {fileID: 2100000, guid: c0161a7aeaf88c94581ec93be93e4cda, type: 2}
+  glowOn: 1
+  fadeSpeed: 4
+  glowColor: {r: 1, g: 0.85, b: 0.1, a: 1}
+  particleColor: {r: 1, g: 0.9, b: 0.3, a: 1}
+  emissionRate: 30
+  particleSize: 0.12
+  particleLifetime: 1.2
+  riseSpeed: 0.8
+--- !u!23 &686558947 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 9d955e76602b56b4cb4d793077e81b81, type: 3}
+  m_PrefabInstance: {fileID: 310264634}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
