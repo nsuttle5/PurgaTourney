@@ -3,13 +3,24 @@ using UnityEngine;
 using UnityEngine.Events;
 
 public enum LieDownMode { None, OnBack, FaceDown }
+public enum DeathStyle { Ragdoll, Dissolve }
 
 public class EnemyHealth : MonoBehaviour, IDamageable
 {
     [Header("Health")]
     public float maxHealth = 30f;
 
-    [Header("Launch")]
+    [Header("Death Style")]
+    [Tooltip("Dissolve: the soul drains away (cheap, good for hordes). Ragdoll: physics tumble (good for mini-bosses).")]
+    public DeathStyle deathStyle = DeathStyle.Dissolve;
+    [Tooltip("Dissolve only. How long the soul takes to drain away.")]
+    public float dissolveDuration = 1f;
+    [Tooltip("Dissolve only. Distance the body is pushed away from the hit while it fades.")]
+    public float dissolveDriftBack = 1f;
+    [Tooltip("Dissolve only. Distance the soul rises while it fades.")]
+    public float dissolveDriftUp = 0.6f;
+
+    [Header("Launch (Ragdoll only)")]
     [Tooltip("Horizontal speed away from the hit.")]
     public float launchSpeed = 12f;
     [Tooltip("Upward speed. Higher = bigger hop.")]
@@ -21,7 +32,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     public float randomSpin = 6f;
     public float mass = 1f;
 
-    [Header("After Landing")]
+    [Header("After Landing (Ragdoll only)")]
     public float minTumbleTime = 0.4f;
     public float maxTumbleTime = 3f;
     [Tooltip("Speed below which the body counts as settled.")]
@@ -64,10 +75,20 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         hitDirection.y = 0f;
         hitDirection = hitDirection.sqrMagnitude > 0.0001f ? hitDirection.normalized : -transform.forward;
 
-        // Stop scripted motion before handing control to the Rigidbody.
+        // Stop scripted motion before handing control to physics or the dissolve.
         var animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.enabled = false;
         foreach (var b in disableOnDeath) if (b != null) b.enabled = false;
+
+        // Make the corpse invisible to projectiles
+        int deadLayer = LayerMask.NameToLayer(deadLayerName);
+        if (deadLayer >= 0) SetLayerRecursive(gameObject, deadLayer);
+
+        if (deathStyle == DeathStyle.Dissolve)
+        {
+            StartDissolveDeath(hitDirection);
+            return;
+        }
 
         var cc = GetComponent<CharacterController>();
         bool hasSolid = false;
@@ -82,9 +103,6 @@ public class EnemyHealth : MonoBehaviour, IDamageable
             cap.center = cc != null ? cc.center : new Vector3(0f, 1f, 0f);
         }
         if (cc != null) cc.enabled = false;
-
-        int deadLayer = LayerMask.NameToLayer(deadLayerName);
-        if (deadLayer >= 0) SetLayerRecursive(gameObject, deadLayer);
 
         rb = GetComponent<Rigidbody>();
         if (rb == null) rb = gameObject.AddComponent<Rigidbody>();
@@ -101,6 +119,71 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         StartCoroutine(DeathRoutine(hitDirection));
     }
+
+    // ------------------------------------------------------------------ Dissolve death
+
+    void StartDissolveDeath(Vector3 hitDir)
+    {
+        // No physics for a dissolving soul
+        var cc = GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+        foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+        var body = GetComponent<Rigidbody>();
+        if (body != null) body.isKinematic = true;
+
+        if (SupportsDissolve())
+        {
+            var soul = GetComponent<SoulDissolve>();
+            if (soul == null) soul = gameObject.AddComponent<SoulDissolve>();
+            soul.duration = dissolveDuration;
+            soul.DissolveOut(() => Destroy(gameObject));
+        }
+        else
+        {
+            Debug.LogWarning($"{name}: no material with a _Dissolve property found (use the Purga/Memory Lit shader). Shrinking instead.", this);
+            StartCoroutine(ShrinkAway(dissolveDuration));
+        }
+
+        StartCoroutine(DriftRoutine(hitDir));
+    }
+
+    bool SupportsDissolve()
+    {
+        foreach (var r in GetComponentsInChildren<Renderer>())
+            foreach (var m in r.sharedMaterials)
+                if (m != null && m.HasProperty("_Dissolve")) return true;
+        return false;
+    }
+
+    // Pushes the body back from the hit and lifts it a little while it fades
+    IEnumerator DriftRoutine(Vector3 dir)
+    {
+        Vector3 start = transform.position;
+        float t = 0f;
+        while (t < dissolveDuration)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / dissolveDuration);
+            float easeOut = 1f - (1f - k) * (1f - k);
+            transform.position = start + dir * dissolveDriftBack * easeOut + Vector3.up * dissolveDriftUp * k;
+            yield return null;
+        }
+    }
+
+    IEnumerator ShrinkAway(float duration)
+    {
+        Vector3 startScale = transform.localScale;
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.deltaTime;
+            transform.localScale = Vector3.Lerp(startScale, Vector3.zero, t / duration);
+            yield return null;
+        }
+        Destroy(gameObject);
+    }
+
+    // ------------------------------------------------------------------ Ragdoll death
 
     IEnumerator DeathRoutine(Vector3 hitDir)
     {
