@@ -29,32 +29,32 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AmbientLift: 0.2
-    - _BoilAmount: 0.25
+    - _AmbientLift: 0.21
+    - _BoilAmount: 1
     - _BoilFPS: 6
     - _Dissolve: 0
     - _DissolveEdgeWidth: 0.08
     - _DissolveScale: 1000
-    - _GritScale: 773.11
-    - _GritStrength: 0.5
+    - _GritScale: 194.4
+    - _GritStrength: 0.3
     - _HatchScale: 2521.7
-    - _HatchStrength: 0.18
-    - _HatchThreshold: 0.41
+    - _HatchStrength: 0.38
+    - _HatchThreshold: 0.38
     - _HatchWidth: 0.35
     - _HatchWobble: 0.6
     - _OutlineWidth: 0.001
-    - _RimPower: 1.67
-    - _RimStrength: 0.04
-    - _Saturation: 1
-    - _ShadeSoftness: 0.14
-    - _ShadeThreshold: 0.12
+    - _RimPower: 2.58
+    - _RimStrength: 0.17
+    - _Saturation: 0.63
+    - _ShadeSoftness: 0.19
+    - _ShadeThreshold: 0.24
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _CharcoalColor: {r: 0.06999998, g: 0.06999998, b: 0.09999997, a: 1}
     - _DissolveEdgeColor: {r: 0.5566037, g: 0.8913244, b: 1, a: 1}
-    - _LightTint: {r: 1, g: 0.9494827, b: 0.84339625, a: 1}
+    - _LightTint: {r: 1, g: 0.91476417, b: 0.7377358, a: 1}
     - _OutlineColor: {r: 0.03, g: 0.03, b: 0.049999967, a: 0.5176471}
-    - _RimColor: {r: 0.7, g: 0.8, b: 1, a: 1}
+    - _RimColor: {r: 0.20590243, g: 0.2905548, b: 0.4566037, a: 1}
     - _ShadowTint: {r: 0.4074688, g: 0.4407698, b: 0.5698112, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
