@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-[RequireComponent(typeof(CanvasGroup))]
 public class SpeechBubble : MonoBehaviour
 {
     public RectTransform bubbleRect;
@@ -13,22 +12,18 @@ public class SpeechBubble : MonoBehaviour
 
     [Header("Look")]
     [Tooltip("Space between the bubble edge and the text (x = left/right, y = top/bottom).")]
-    public Vector2 padding = new Vector2(16f, 10f);
-    [Tooltip("1 = rectangular bubble. About 1.35 for an oval, so the corners of the text stay inside the curve.")]
-    [Range(1f, 1.6f)] public float shapeFit = 1f;
-    [Tooltip("Height of the speech tail at the bottom of your sprite. Adds space below the text so it sits in the round part.")]
-    public float tailHeight = 0f;
-    [Tooltip("Mirror the bubble for right-side speakers so the tail points at them. Needs the Background Image to be a CHILD of this object.")]
-    public bool mirrorForRightSide = true;
+    public Vector2 padding = new Vector2(20f, 12f);
     public float fadeSpeed = 6f;
     public float moveSpeed = 10f;
 
+    LayoutElement labelLayout;
     float targetAlpha = 1f;
     Vector2 targetPos;
+    float sideX;
     bool dismissed;
     Coroutine reveal;
 
-    public float Height => bubbleRect.sizeDelta.y;
+    public float Height => bubbleRect.rect.height;
 
     void Awake() => AutoAssign();
     void Reset() => AutoAssign();
@@ -40,6 +35,38 @@ public class SpeechBubble : MonoBehaviour
         if (background == null) background = GetComponentInChildren<Image>();
         if (group == null) group = GetComponent<CanvasGroup>();
         if (label == null) label = GetComponentInChildren<TMP_Text>();
+
+        // The bubble grows to fit whatever is inside it
+        var layout = GetOrAdd<VerticalLayoutGroup>(gameObject);
+        layout.padding = new RectOffset(Mathf.RoundToInt(padding.x), Mathf.RoundToInt(padding.x),
+                                        Mathf.RoundToInt(padding.y), Mathf.RoundToInt(padding.y));
+        layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = false;
+
+        var fitter = GetOrAdd<ContentSizeFitter>(gameObject);
+        fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        labelLayout = GetOrAdd<LayoutElement>(label.gameObject);
+        label.enableAutoSizing = false;
+        label.alignment = TextAlignmentOptions.Center;
+
+        // If the background sprite lives on a child, keep the layout from squashing it
+        if (background != null && background.transform != transform)
+        {
+            GetOrAdd<LayoutElement>(background.gameObject).ignoreLayout = true;
+            var r = background.rectTransform;
+            r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
+        }
+    }
+
+    static T GetOrAdd<T>(GameObject go) where T : Component
+    {
+        var c = go.GetComponent<T>();
+        return c != null ? c : go.AddComponent<T>();
     }
 
     public void Setup(string text, Color bubbleColor, Color textColor, float maxWidth, bool rightSide, float sideInset, bool hideForTypewriter)
@@ -48,52 +75,30 @@ public class SpeechBubble : MonoBehaviour
         background.color = bubbleColor;
         label.color = textColor;
         label.text = text;
+        label.maxVisibleCharacters = 99999;   // lay out with the FULL text, so the bubble never resizes while typing
 
-        label.enableAutoSizing = false;
-        label.maxVisibleCharacters = 99999;   // measure with everything visible
-
-        // Measure the text as TextMeshPro actually draws it (more reliable than predicting it), using the full text,
-        // so the bubble is the right size from the first frame and never resizes while typing
-        float maxTextWidth = Mathf.Max(20f, (maxWidth - padding.x * 2f) / shapeFit);
-        var labelRect = label.rectTransform;
-        labelRect.anchorMin = labelRect.anchorMax = labelRect.pivot = new Vector2(0.5f, 0.5f);
-
-        labelRect.sizeDelta = new Vector2(maxTextWidth, 2000f);          // tall, so nothing is clipped while measuring
-        label.ForceMeshUpdate();
-        float textWidth = Mathf.Min(Mathf.Ceil(label.GetRenderedValues(false).x) + 6f, maxTextWidth);
-
-        labelRect.sizeDelta = new Vector2(textWidth, 2000f);             // re-measure the height at the final width
-        label.ForceMeshUpdate();
-        float textHeight = Mathf.Ceil(label.GetRenderedValues(false).y);
-
-        labelRect.sizeDelta = new Vector2(textWidth, textHeight);
-        labelRect.anchoredPosition = new Vector2(0f, tailHeight * 0.5f); // keep the text above the tail
-
-        bubbleRect.sizeDelta = new Vector2(textWidth * shapeFit + padding.x * 2f,
-                                           textHeight * shapeFit + padding.y * 2f + tailHeight);
-
-        if (hideForTypewriter) label.maxVisibleCharacters = 0;
-
-        // Point the tail at the speaker
-        if (background.rectTransform != bubbleRect)
-            background.rectTransform.localScale = new Vector3(mirrorForRightSide && rightSide ? -1f : 1f, 1f, 1f);
+        // As wide as the text wants, but never wider than the space allowed (then it wraps onto more lines)
+        float maxTextWidth = Mathf.Max(20f, maxWidth - padding.x * 2f);
+        float wanted = label.GetPreferredValues(text, 100000f, 0f).x;
+        labelLayout.preferredWidth = Mathf.Min(Mathf.Ceil(wanted) + 4f, maxTextWidth);
+        labelLayout.flexibleWidth = 0f;
 
         // Hug the left or right edge of the dialogue box, bottom-anchored so bubbles stack upward
         Vector2 anchor = new Vector2(rightSide ? 1f : 0f, 0f);
         bubbleRect.anchorMin = bubbleRect.anchorMax = bubbleRect.pivot = anchor;
-        float x = rightSide ? -sideInset : sideInset;
+        sideX = rightSide ? -sideInset : sideInset;
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(bubbleRect);
+
+        if (hideForTypewriter) label.maxVisibleCharacters = 0;
 
         // Start just below the box and glide up; pop in from slightly small
-        bubbleRect.anchoredPosition = new Vector2(x, -bubbleRect.sizeDelta.y - 20f);
+        bubbleRect.anchoredPosition = new Vector2(sideX, -Height - 20f);
         targetPos = bubbleRect.anchoredPosition;
         bubbleRect.localScale = Vector3.one * 0.85f;
         group.alpha = 0f;
         targetAlpha = 1f;
-        SetSideX(x);
     }
-
-    float sideX;
-    void SetSideX(float x) => sideX = x;
 
     public void SetTargetY(float y) => targetPos = new Vector2(sideX, y);
 
@@ -107,7 +112,6 @@ public class SpeechBubble : MonoBehaviour
         dismissed = true;
         targetAlpha = 0f;
     }
-
 
     public void StartReveal(float seconds)
     {
