@@ -22,14 +22,14 @@ MonoBehaviour:
     text: gagagagagagagaga
     clip: {fileID: 0}
     delayBefore: 0
-    durationOverride: 10
+    durationOverride: 3
   - speaker: 1
     text: gogogogogogogo
     clip: {fileID: 0}
     delayBefore: 0
-    durationOverride: 10
+    durationOverride: 3
   - speaker: 0
     text: gooooooooooo
     clip: {fileID: 0}
     delayBefore: 0
-    durationOverride: 10
+    durationOverride: 3
